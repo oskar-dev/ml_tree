@@ -40,13 +40,6 @@ def count_attr_value_column(data: list, col: int) -> dict:
     return count_table
 
 
-def print_table(data: list, headers: list) -> None:
-    print("\t".join(headers))
-
-    for row in data:
-        print("\t".join(row) + "\n")
-
-
 def calc_entropy(p_values: list) -> float:
     result = 0.0
 
@@ -58,35 +51,37 @@ def calc_entropy(p_values: list) -> float:
     return -result
 
 
-def group_by_column(data: list, col: int, d_col: int) -> dict:
+def group_by_column(data: list, col: int) -> dict:
 
     map = {}
 
     for key in count_attr_value_column(data, col):
         dmap = {}
-        for dkey in count_attr_value_column(data, d_col):
+        for dkey in count_attr_value_column(data, -1):
             dmap[dkey] = 0
         map[key] = dmap
 
     for row in data:
-        map[row[col]][row[d_col]] += 1
+        map[row[col]][row[-1]] += 1
 
     return map
 
 
-def info(data: list, d_col: int = -1) -> float:
-    if not data:
+def info(t: list) -> float:
+    if not t:
         return 0.0
 
-    counts = count_attr_value_column(data, d_col)
-    total_size = len(data)
-    p_values = [count / total_size for count in counts.values()]  # <- normalize
+    counts = count_attr_value_column(t, -1)
+    total_size = len(t)
+    p_values = []
+    for count in counts.values():
+        p_values.append(count / total_size)
 
     return calc_entropy(p_values)
 
 
-def info_attr(data: list, col: int, d_col: int = -1) -> float:
-    group = group_by_column(data, col, d_col)
+def info_attr(t: list, col: int) -> float:
+    group = group_by_column(t, col)
 
     attr_entropy = 0
 
@@ -142,35 +137,8 @@ def choose_attribute(t: list) -> int:
     return a
 
 
-# basic_headers = ["a1", "a2", "a3", "a4", "d"]
-# basic_list = load("basic_data.txt", " ")
-#
-# print("========= BASIC DATA =========")
-# print_table(basic_list, basic_headers)
-# for i in range(4):
-#     print(f"Unique count column: ({i}): ", count_unique_attr_column(basic_list, i))
-#     print(f"Value count column: ({i}): ", count_attr_value_column(basic_list, i))
-#
-# print("========= ADVANCED DATA =========")
-# advanced_list = load("advanced_data.txt", ";")
-# print_table(advanced_list, basic_headers)
-# for i in range(4):
-#     print(f"Unique count column: ({i}): ", count_unique_attr_column(advanced_list, i))
-#     print(f"Value count column: ({i}): ", count_attr_value_column(advanced_list, i))
-#
-
 test_headers = ["a1", "a2", "a3", "d"]
 test_list = load("stocks.txt", " ")
-# test_list = load("advanced_data.txt", ";")
-
-# print(count_unique_attr_column(test_list, 2))
-# print(
-#     count_attr_value_column(test_list, 3)
-# )  # <- suma elementów słownika dla której kolwiek kolumn to 'n'. Wszystkie kolumny mają taki sam wynik
-#
-# print(info(test_list, 4))
-# print(info_attr(test_list, 3, 4))
-
 
 # TODO: cleanup & normalize function names
 
