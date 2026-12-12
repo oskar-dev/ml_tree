@@ -1,6 +1,28 @@
 import math
 
 
+class Node:
+    name: str
+    parent: object
+    data: list
+    children: list
+
+    def __str__(self) -> str:
+        s = f"[{self.name}]({self.data})"
+        if len(self.children) > 0:
+            for child in self.children:
+                s += " \n\t -> " + child.__str__()
+        return s
+
+
+def create_node(data: list) -> Node:
+    node = Node()
+    node.data = data
+    node.children = []
+    node.parent = None
+    return node
+
+
 def load(path: str, separator: str) -> list:
     table = []
     with open(path, "r") as file:
@@ -137,14 +159,34 @@ def choose_attribute(t: list) -> int:
     return a
 
 
+# builds decision tree
+# returns root of the tree
+def build_tree(T: list) -> Node:
+    root = create_node(T)
+    root.name = "root"
+    col = choose_attribute(T)
+
+    data = count_attr_value_column(T, col)
+    for key in data:
+        branch = create_node(data[key])
+        branch.name = key
+        branch.parent = root
+        root.children.append(branch)
+
+    return root
+
+
 test_headers = ["a1", "a2", "a3", "d"]
-test_list = load("stocks.txt", " ")
+test_list = load("data/breast_cancer/breast-cancer.data", ",")
 
 # TODO: cleanup & normalize function names
 
 print("info(T)=\t\t", info(test_list))
 
 for x in range(len(test_headers) - 1):
+    print(f"count_attr_value -> a{x + 1}=\t", count_attr_value_column(test_list, x))
+    print(f"count_unique_attr -> a{x + 1}=\t", count_unique_attr_column(test_list, x))
+
     print(f"info(T, a{x + 1})=\t\t", info_attr(test_list, x))
 
     print(f"gain(T, a{x + 1})=\t\t", gain(x, test_list))
@@ -153,3 +195,5 @@ for x in range(len(test_headers) - 1):
     print()
 
 print(f"Choosen Attribute= \ta{choose_attribute(test_list) + 1}")
+
+print("Tree=\t", build_tree(test_list))
